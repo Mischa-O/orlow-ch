@@ -188,6 +188,10 @@
   </div>
 
   <script>
+    // ---- Always start at the top on load/reload ----
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.addEventListener("load", function () { window.scrollTo(0, 0); });
+
     // ---- Theme: auto (system) / light / dark, with manual override ----
     (function () {
       var KEY = "theme";
