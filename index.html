@@ -254,6 +254,18 @@
 
       if (reduce) { skip(); return; }
 
+      // returning visitors get a faster replay of the intro
+      var VKEY = "visited";
+      var fast;
+      try { fast = !!localStorage.getItem(VKEY); } catch (e) { fast = false; }
+      try { localStorage.setItem(VKEY, "1"); } catch (e) {}
+
+      function revealAfter() {
+        done = true;
+        // typing done: hide cursor and fade in the rest of the page
+        setTimeout(function () { cursor.style.display = "none"; reveal(fast); }, fast ? 80 : 250);
+      }
+
       var i = 0;
       function tick() {
         if (done) return;
@@ -261,15 +273,13 @@
           el.textContent = text.slice(0, i);
           i++;
           // vary speed slightly for a human feel
-          setTimeout(tick, 9 + Math.random() * 15);
+          setTimeout(tick, fast ? 3 + Math.random() * 5 : 9 + Math.random() * 15);
         } else {
-          done = true;
-          // typing done: hide cursor and fade in the rest of the page
-          setTimeout(function () { cursor.style.display = "none"; reveal(); }, 250);
+          revealAfter();
         }
       }
       // small delay before typing starts
-      setTimeout(tick, 200);
+      setTimeout(tick, fast ? 0 : 200);
     })();
   </script>
 </body>
