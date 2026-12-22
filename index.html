@@ -227,25 +227,43 @@
       var text = el.getAttribute("data-text") || "";
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      function reveal() {
+      var done = false;
+
+      function reveal(instant) {
         var items = document.querySelectorAll("[data-reveal]");
         for (var k = 0; k < items.length; k++) {
           (function (el, delay) {
+            if (delay === 0) { el.classList.add("in"); return; }
             setTimeout(function () { el.classList.add("in"); }, delay);
-          })(items[k], k * 180);
+          })(items[k], instant ? 0 : k * 180);
         }
       }
 
-      if (reduce) { el.textContent = text; reveal(); return; }
+      function skip() {
+        if (done) return;
+        done = true;
+        el.textContent = text;
+        cursor.style.display = "none";
+        reveal(true);
+      }
+
+      // press "s" to skip the intro animation
+      document.addEventListener("keydown", function (e) {
+        if ((e.key === "s" || e.key === "S") && !e.ctrlKey && !e.metaKey && !e.altKey) skip();
+      });
+
+      if (reduce) { skip(); return; }
 
       var i = 0;
       function tick() {
+        if (done) return;
         if (i <= text.length) {
           el.textContent = text.slice(0, i);
           i++;
           // vary speed slightly for a human feel
           setTimeout(tick, 9 + Math.random() * 15);
         } else {
+          done = true;
           // typing done: hide cursor and fade in the rest of the page
           setTimeout(function () { cursor.style.display = "none"; reveal(); }, 250);
         }
