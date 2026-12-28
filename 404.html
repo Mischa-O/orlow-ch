@@ -13,7 +13,7 @@
       font: 15px/1.7 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
     .wrap { max-width: 720px; margin: 0 auto; padding: 40px 20px; }
     h1 { font-size: 1.55rem; margin: 0 0 12px; }
-    h1::before { content: "~/ "; color: var(--accent); }
+    h1 .tilde { color: var(--accent); }
     .prompt { color: var(--accent); }
     a { color: var(--link); text-decoration: none; }
     a:hover { text-decoration: underline; }
@@ -22,7 +22,7 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>page not found</h1>
+    <h1><a href="/" class="tilde" aria-label="home">~/</a> page not found</h1>
     <p>Sorry, there is nothing at this address. The page may have moved or never existed.</p>
     <p><a href="/">← back to the homepage</a></p>
   </div>
