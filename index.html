@@ -53,20 +53,28 @@
     a { color: var(--link); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    /* top bar with theme toggle */
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 4px; }
-    .theme-toggle {
-      font: inherit;
-      font-size: 0.82rem;
-      color: var(--muted);
-      background: transparent;
-      border: 1px solid var(--rule);
-      border-radius: 5px;
-      padding: 5px 10px;
-      cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+    /* top bar controls */
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 4px; }
+    .actions { display: flex; align-items: center; gap: 8px; }
+
+    /* shared pill: same height + border for every control */
+    .ctl { height: 28px; box-sizing: border-box; border: 1px solid var(--rule); border-radius: 999px; }
+
+    /* animations chip: label + slide switch */
+    .anim-ctl { display: inline-flex; align-items: center; gap: 7px; padding: 0 9px; font-size: 0.8rem; color: var(--muted); cursor: pointer; user-select: none; transition: border-color 0.15s ease; }
+    .anim-ctl:hover { border-color: var(--accent); }
+    .switch { position: relative; width: 30px; height: 16px; flex: none; border-radius: 999px; border: 1px solid var(--rule); background: var(--band); padding: 0; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+    .switch .knob { position: absolute; top: 1px; left: 1px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); transition: left 0.15s ease, background 0.15s ease; }
+    .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+    .switch[aria-checked="true"] .knob { left: 15px; background: var(--bg); }
+
+    /* three-way theme toggle: light / dark / auto */
+    .theme-seg { position: relative; display: inline-flex; overflow: hidden; }
+    .theme-seg .thumb { position: absolute; top: 0; left: 0; width: 32px; height: 100%; border-radius: 999px; background: var(--accent); transform: translateX(0); transition: transform 0.32s cubic-bezier(0.34, 1.45, 0.6, 1); z-index: 0; }
+    .seg { position: relative; z-index: 1; width: 32px; height: 100%; display: grid; place-items: center; padding: 0; background: transparent; border: 0; color: var(--muted); cursor: pointer; transition: color 0.25s ease; }
+    .seg:hover { color: var(--accent); }
+    .seg.active { color: var(--bg); }
+    .seg svg { width: 16px; height: 16px; display: block; }
 
     h1 {
       font-size: 1.55rem;
@@ -137,7 +145,35 @@
 
     <div class="topbar">
       <h1>mischa orlow</h1>
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">◐ auto</button>
+      <div class="actions">
+        <span class="ctl anim-ctl" id="animRow">
+          <span>animations</span>
+          <button class="switch" id="animToggle" type="button" role="switch" aria-checked="true" aria-label="Intro animation"><span class="knob"></span></button>
+        </span>
+        <div class="ctl theme-seg" id="themeSeg" role="radiogroup" aria-label="Theme">
+          <span class="thumb" aria-hidden="true"></span>
+          <button class="seg" type="button" data-mode="auto" role="radio" aria-checked="true" aria-label="Auto (system)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.3"/>
+              <path d="M12 3.4 a8.6 8.6 0 0 1 0 17.2 z" fill="currentColor"/>
+            </svg>
+          </button>
+          <button class="seg" type="button" data-mode="light" role="radio" aria-checked="false" aria-label="Light">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <line x1="12" y1="1.8" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22.2"/>
+              <line x1="1.8" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22.2" y2="12"/>
+              <line x1="4.4" y1="4.4" x2="5.9" y2="5.9"/><line x1="18.1" y1="18.1" x2="19.6" y2="19.6"/>
+              <line x1="4.4" y1="19.6" x2="5.9" y2="18.1"/><line x1="18.1" y1="5.9" x2="19.6" y2="4.4"/>
+            </svg>
+          </button>
+          <button class="seg" type="button" data-mode="dark" role="radio" aria-checked="false" aria-label="Dark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
     </div>
 
     <div class="term" aria-label="intro">
@@ -194,36 +230,41 @@
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.addEventListener("load", function () { window.scrollTo(0, 0); });
 
-    // ---- Theme: auto (system) / light / dark, with manual override ----
+    // ---- Theme: three-way toggle — light / dark / auto ----
     (function () {
       var KEY = "theme";
       var root = document.documentElement;
-      var btn = document.getElementById("themeToggle");
       var modes = ["auto", "light", "dark"];
-      var labels = { auto: "◐ auto", light: "☀ light", dark: "☾ dark" };
+      var segs = document.querySelectorAll("#themeSeg .seg");
+      var thumb = document.querySelector("#themeSeg .thumb");
+      var SEG_W = 32;
 
-      function read() {
-        try { return localStorage.getItem(KEY); } catch (e) { return null; }
-      }
-      function write(v) {
-        try { localStorage.setItem(KEY, v); } catch (e) {}
-      }
+      function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+      function write(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
       function apply(mode) {
         if (mode === "auto") root.removeAttribute("data-theme");
         else root.setAttribute("data-theme", mode);
-        btn.textContent = labels[mode];
-        btn.setAttribute("aria-label", "Theme: " + mode + " (click to change)");
+        var idx = modes.indexOf(mode);
+        if (idx < 0) idx = 0;
+        if (thumb) thumb.style.transform = "translateX(" + (idx * SEG_W) + "px)";
+        for (var i = 0; i < segs.length; i++) {
+          var on = segs[i].getAttribute("data-mode") === mode;
+          segs[i].classList.toggle("active", on);
+          segs[i].setAttribute("aria-checked", on ? "true" : "false");
+        }
       }
 
       var mode = read();
       if (modes.indexOf(mode) === -1) mode = "auto";
       apply(mode);
 
-      btn.addEventListener("click", function () {
-        mode = modes[(modes.indexOf(mode) + 1) % modes.length];
-        write(mode);
-        apply(mode);
-      });
+      for (var i = 0; i < segs.length; i++) {
+        segs[i].addEventListener("click", function () {
+          mode = this.getAttribute("data-mode");
+          write(mode);
+          apply(mode);
+        });
+      }
     })();
 
     // ---- Typewriter intro ----
@@ -234,6 +275,26 @@
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       var done = false;
+
+      // ---- intro animation on/off preference (persisted) ----
+      var AKEY = "anim";
+      var animBtn = document.getElementById("animToggle");
+      var animRow = document.getElementById("animRow");
+      function animOn() {
+        try { return localStorage.getItem(AKEY) !== "off"; } catch (e) { return true; }
+      }
+      function labelAnim() {
+        if (animBtn) animBtn.setAttribute("aria-checked", animOn() ? "true" : "false");
+      }
+      labelAnim();
+      if (animRow) {
+        animRow.addEventListener("click", function () {
+          var next = animOn() ? "off" : "on";
+          try { localStorage.setItem(AKEY, next); } catch (e) {}
+          labelAnim();
+          if (next === "off") skip();
+        });
+      }
 
       function reveal(instant) {
         var items = document.querySelectorAll("[data-reveal]");
@@ -258,7 +319,7 @@
         if ((e.key === "s" || e.key === "S") && !e.ctrlKey && !e.metaKey && !e.altKey) skip();
       });
 
-      if (reduce) { skip(); return; }
+      if (reduce || !animOn()) { skip(); return; }
 
       // returning visitors get a faster replay of the intro
       var VKEY = "visited";
