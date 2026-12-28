@@ -81,7 +81,8 @@
       margin: 0 0 4px;
       letter-spacing: -0.5px;
     }
-    h1::before { content: "~/ "; color: var(--accent); }
+    h1 a.home { color: var(--accent); }
+    h1 a.home:hover { text-decoration: underline; }
 
     /* terminal intro */
     .term {
@@ -144,7 +145,7 @@
   <div class="wrap">
 
     <div class="topbar">
-      <h1>mischa orlow</h1>
+      <h1><a href="/" class="home" aria-label="home">~/</a> mischa orlow</h1>
       <div class="actions">
         <span class="ctl anim-ctl" id="animRow">
           <span>animations</span>
@@ -213,7 +214,7 @@
       <p class="desc">Final project (Maturarbeit) in high school at Kantonsschule Enge Zürich.</p>
     </div>
     <div class="entry" data-reveal>
-      <div class="name"><a href="https://play.unity.com/en/games/209c95a6-d4cd-4cca-b15d-ee40abf97598/i-hate-insects" target="_blank" rel="noopener">I hate insects</a></div>
+      <div class="name"><a href="https://mischa12.itch.io/i-hate-insects" target="_blank" rel="noopener">I hate insects</a></div>
       <p class="desc">A solo project at the Australian National University.</p>
     </div>
     <div class="entry" data-reveal>
