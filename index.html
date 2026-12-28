@@ -54,7 +54,7 @@
     a:hover { text-decoration: underline; }
 
     /* top bar with theme toggle */
-    .topbar { display: flex; justify-content: flex-end; margin-bottom: 28px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 4px; }
     .theme-toggle {
       font: inherit;
       font-size: 0.82rem;
@@ -109,12 +109,11 @@
       background: var(--band);
       border-left: 3px solid var(--bar);
     }
-    h2::before { content: "## "; color: var(--accent); }
 
     .entry { margin: 0 0 20px; }
     .entry .name a { font-weight: 700; }
     .entry .name::before { content: "> "; color: var(--accent); }
-    .entry .desc { margin: 2px 0 0; padding-left: 1.1em; }
+    .entry .desc { margin: 2px 0 0; padding-left: 2ch; }
     .entry .meta { color: var(--muted); font-size: 0.88rem; }
 
     footer {
@@ -137,10 +136,9 @@
   <div class="wrap">
 
     <div class="topbar">
+      <h1>mischa orlow</h1>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">◐ auto</button>
     </div>
-
-    <h1>mischa orlow</h1>
 
     <div class="term" aria-label="intro">
       <div><span id="typed" data-text="Currently pursuing my master's in computer science at ETH Zürich. On the side, I'm working on Newsbrief and building tools I find useful."></span><span class="cursor" id="cursor"></span></div>
@@ -163,7 +161,7 @@
       <p class="desc">Want to stop your news addiction but stay informed? Contact me to join the waitlist.</p>
     </div>
 
-    <h2 data-reveal>open source</h2>
+    <h2 data-reveal>open source tools</h2>
     <div class="entry" data-reveal>
       <div class="name"><a href="https://github.com/Mischa-O/lecture-pipeline" target="_blank" rel="noopener">lecture-pipeline</a></div>
       <p class="desc">Turn a lecture recording into a clean transcript, distilled notes, and an interactive viewer.</p>
