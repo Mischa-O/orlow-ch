@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mischa Orlow</title>
   <meta name="description" content="Mischa Orlow — side projects and indie games." />
+  <link id="favicon" rel="icon" href="/favicon-light.ico" type="image/x-icon" />
+  <noscript>
+    <link rel="icon" href="/favicon-light.ico" type="image/x-icon" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon-dark.ico" type="image/x-icon" media="(prefers-color-scheme: dark)" />
+  </noscript>
   <style>
     :root {
       --bg: #f7f7f5;
@@ -231,6 +236,37 @@
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.addEventListener("load", function () { window.scrollTo(0, 0); });
 
+    // ---- Favicon follows the active theme (saved choice, else system) ----
+    // Replaces the <link> node (not just href) so Safari is more likely to repaint.
+    (function () {
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      var current = null;
+      function isDark() {
+        var t = null;
+        try { t = localStorage.getItem("theme"); } catch (e) {}
+        if (t === "dark") return true;
+        if (t === "light") return false;
+        return mq ? mq.matches : false; // auto / unset -> system
+      }
+      function sync() {
+        var dark = isDark();
+        var href = dark ? "/favicon-dark.ico" : "/favicon-light.ico";
+        if (current === href) return;
+        current = href;
+        var old = document.getElementById("favicon");
+        var link = document.createElement("link");
+        link.id = "favicon"; link.rel = "icon"; link.type = "image/x-icon"; link.href = href;
+        if (old && old.parentNode) old.parentNode.replaceChild(link, old);
+        else document.head.appendChild(link);
+      }
+      window.syncFavicon = sync;
+      if (mq) {
+        if (mq.addEventListener) mq.addEventListener("change", sync);
+        else if (mq.addListener) mq.addListener(sync);
+      }
+      sync();
+    })();
+
     // ---- Theme: three-way toggle — light / dark / auto ----
     (function () {
       var KEY = "theme";
@@ -264,6 +300,7 @@
           mode = this.getAttribute("data-mode");
           write(mode);
           apply(mode);
+          if (window.syncFavicon) window.syncFavicon();
         });
       }
     })();

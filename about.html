@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About · Mischa Orlow</title>
+  <link id="favicon" rel="icon" href="/favicon-light.ico" type="image/x-icon" />
+  <noscript>
+    <link rel="icon" href="/favicon-light.ico" type="image/x-icon" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon-dark.ico" type="image/x-icon" media="(prefers-color-scheme: dark)" />
+  </noscript>
   <style>
     :root { --bg: #f7f7f5; --text: #222; --muted: #6a6a6a; --accent: #2b8a3e; --link: #1a6e2e; }
     :root[data-theme="dark"] { --bg: #0f1216; --text: #d7dbe0; --muted: #8b94a0; --accent: #5bd97a; --link: #6ee087; }
@@ -26,6 +31,36 @@
         var t = localStorage.getItem("theme");
         if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
       } catch (e) {}
+    })();
+
+    // keep the favicon in step with the active theme (saved choice, else system)
+    // Replaces the <link> node (not just href) so Safari is more likely to repaint.
+    (function () {
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      var current = null;
+      function isDark() {
+        var t = null;
+        try { t = localStorage.getItem("theme"); } catch (e) {}
+        if (t === "dark") return true;
+        if (t === "light") return false;
+        return mq ? mq.matches : false;
+      }
+      function sync() {
+        var dark = isDark();
+        var href = dark ? "/favicon-dark.ico" : "/favicon-light.ico";
+        if (current === href) return;
+        current = href;
+        var old = document.getElementById("favicon");
+        var link = document.createElement("link");
+        link.id = "favicon"; link.rel = "icon"; link.type = "image/x-icon"; link.href = href;
+        if (old && old.parentNode) old.parentNode.replaceChild(link, old);
+        else document.head.appendChild(link);
+      }
+      if (mq) {
+        if (mq.addEventListener) mq.addEventListener("change", sync);
+        else if (mq.addListener) mq.addListener(sync);
+      }
+      sync();
     })();
   </script>
 </head>
